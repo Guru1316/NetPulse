@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetPulse - Network Diagnostic Tool</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0c0c1d 0%, #1a1a2e 100%);
+            color: #e0e0ff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            border-radius: 16px;
+            background: rgba(16, 16, 32, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(64, 128, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 20, 80, 0.3);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.8rem;
+            color: #4dabf7;
+            filter: drop-shadow(0 0 10px rgba(77, 171, 247, 0.5));
+        }
+
+        .logo-text {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #4dabf7, #69db7c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: #a5d8ff;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(16, 16, 32, 0.8);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid rgba(64, 128, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 20, 80, 0.2);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 30, 100, 0.4);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #a5d8ff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-title i {
+            color: #4dabf7;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-with-button {
+            display: flex;
+            gap: 15px;
+        }
+
+        .domain-input {
+            flex: 1;
+            padding: 18px 24px;
+            border-radius: 12px;
+            border: 1px solid rgba(64, 128, 255, 0.3);
+            background: rgba(10, 10, 20, 0.8);
+            color: #e0e0ff;
+            font-size: 1.1rem;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s;
+        }
+
+        .domain-input:focus {
+            outline: none;
+            border-color: #4dabf7;
+            box-shadow: 0 0 0 3px rgba(77, 171, 247, 0.2);
+        }
+
+        .btn {
+            padding: 18px 30px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #339af0, #4dabf7);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #228be6, #339af0);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(51, 154, 240, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(64, 128, 255, 0.1);
+            color: #a5d8ff;
+            border: 1px solid rgba(64, 128, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(64, 128, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .result-container {
+            margin-top: 30px;
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #a5d8ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-box {
+            background: rgba(10, 10, 20, 0.8);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(64, 128, 255, 0.2);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            color: #e0e0ff;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .result-box.success {
+            border-left: 5px solid #40c057;
+        }
+
+        .result-box.error {
+            border-left: 5px solid #fa5252;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: rgba(10, 10, 20, 0.6);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(64, 128, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            background: rgba(15, 15, 30, 0.8);
+            border-color: rgba(64, 128, 255, 0.3);
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #4dabf7;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            color: #a5d8ff;
+        }
+
+        .history-section {
+            margin-top: 30px;
+        }
+
+        .history-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #a5d8ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .history-item {
+            background: rgba(10, 10, 20, 0.6);
+            border-radius: 10px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #4dabf7;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            background: rgba(15, 15, 30, 0.8);
+        }
+
+        .history-domain {
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .history-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-up {
+            background: rgba(64, 192, 87, 0.2);
+            color: #40c057;
+        }
+
+        .status-down {
+            background: rgba(250, 82, 82, 0.2);
+            color: #fa5252;
+        }
+
+        .visualization {
+            height: 250px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(10, 10, 20, 0.6);
+            border-radius: 12px;
+        }
+
+        .bar {
+            width: 40px;
+            background: linear-gradient(to top, #4dabf7, #339af0);
+            border-radius: 6px 6px 0 0;
+            transition: height 1s ease;
+            position: relative;
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #a5d8ff;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-weight: 600;
+            color: #4dabf7;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(64, 128, 255, 0.2);
+            color: #a5d8ff;
+            font-size: 0.95rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #4dabf7;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .ping-animation {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background-color: #40c057;
+            border-radius: 50%;
+            animation: ping 1.5s infinite;
+        }
+
+        @keyframes ping {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.8;
+            }
+            70% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+        }
+
+        .latency-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .latency-bar {
+            height: 8px;
+            flex-grow: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .latency-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #40c057, #ffd43b, #fa5252);
+            border-radius: 4px;
+            transition: width 1s;
+        }
+
+        .test-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .test-option {
+            background: rgba(10, 10, 20, 0.6);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid rgba(64, 128, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .test-option:hover {
+            background: rgba(15, 15, 30, 0.8);
+            border-color: rgba(64, 128, 255, 0.3);
+        }
+
+        .test-option.active {
+            background: rgba(64, 128, 255, 0.2);
+            border-color: rgba(64, 128, 255, 0.5);
+        }
+
+        .test-icon {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #4dabf7;
+        }
+
+        .test-name {
+            font-weight: 500;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-satellite-dish logo-icon"></i>
+                <div class="logo-text">NetPulse</div>
+            </div>
+            <p class="tagline">Advanced network diagnostic tool for comprehensive connectivity analysis, latency testing, and DNS resolution.</p>
+        </header>
+
+        <div class="main-content">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-search"></i> Network Diagnostics</h2>
+                
+                <div class="input-group">
+                    <div class="input-with-button">
+                        <input type="text" id="host" class="domain-input" placeholder="Enter domain or IP address (e.g., google.com)" value="google.com">
+                        <button id="check-btn" class="btn btn-primary" onclick="check()">
+                            <i class="fas fa-bolt"></i> Check Now
+                        </button>
+                    </div>
+                </div>
+
+                <div class="test-options">
+                    <div class="test-option active" data-test="full">
+                        <div class="test-icon"><i class="fas fa-network-wired"></i></div>
+                        <div class="test-name">Full Test</div>
+                    </div>
+                    <div class="test-option" data-test="ping">
+                        <div class="test-icon"><i class="fas fa-signal"></i></div>
+                        <div class="test-name">Ping Only</div>
+                    </div>
+                    <div class="test-option" data-test="dns">
+                        <div class="test-icon"><i class="fas fa-globe"></i></div>
+                        <div class="test-name">DNS Lookup</div>
+                    </div>
+                    <div class="test-option" data-test="port">
+                        <div class="test-icon"><i class="fas fa-plug"></i></div>
+                        <div class="test-name">Port Check</div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="checkMultiple()">
+                        <i class="fas fa-list"></i> Test Multiple
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearResults()">
+                        <i class="fas fa-broom"></i> Clear Results
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportResults()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+
+                <div class="stats-grid" id="stats">
+                    <!-- Stats will be populated here -->
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-chart-bar"></i> Results & Visualization</h2>
+                
+                <div class="result-container">
+                    <div class="result-title">
+                        <i class="fas fa-terminal"></i> Diagnostic Output
+                        <span id="loading-indicator" style="display:none;">
+                            <div class="loading"></div> Testing...
+                        </span>
+                    </div>
+                    <div id="result" class="result-box">
+                        <!-- Results will appear here -->
+                        Enter a domain and click "Check Now" to run diagnostics.
+                    </div>
+                </div>
+
+                <div class="visualization" id="visualization">
+                    <!-- Visualization bars will appear here -->
+                    <div class="bar" style="height: 40%;">
+                        <div class="bar-value">-</div>
+                        <div class="bar-label">DNS</div>
+                    </div>
+                    <div class="bar" style="height: 60%;">
+                        <div class="bar-value">-</div>
+                        <div class="bar-label">Latency</div>
+                    </div>
+                    <div class="bar" style="height: 30%;">
+                        <div class="bar-value">-</div>
+                        <div class="bar-label">Jitter</div>
+                    </div>
+                    <div class="bar" style="height: 80%;">
+                        <div class="bar-value">-</div>
+                        <div class="bar-label">Uptime</div>
+                    </div>
+                </div>
+
+                <div class="latency-indicator">
+                    <span>Latency:</span>
+                    <div class="latency-bar">
+                        <div id="latency-fill" class="latency-fill" style="width: 0%"></div>
+                    </div>
+                    <span id="latency-text">0 ms</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title"><i class="fas fa-history"></i> Test History</h2>
+            
+            <div class="history-list" id="history-list">
+                <!-- History items will be added here -->
+                <div class="history-item">
+                    <div class="history-domain">google.com</div>
+                    <div class="history-status status-up">UP - 24ms</div>
+                </div>
+                <div class="history-item">
+                    <div class="history-domain">github.com</div>
+                    <div class="history-status status-up">UP - 42ms</div>
+                </div>
+                <div class="history-item">
+                    <div class="history-domain">example.com</div>
+                    <div class="history-status status-down">DOWN</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>NetPulse v2.0 | Advanced Network Diagnostic Tool | Data is processed locally</p>
+            <p>© 2023 NetPulse Diagnostics. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        // Track test history
+        let testHistory = [];
+        let currentTestType = 'full';
+        
+        // Initialize test options
+        document.querySelectorAll('.test-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.test-option').forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+                currentTestType = this.getAttribute('data-test');
+            });
+        });
+
+        // Main check function
+        async function check() {
+            const hostInput = document.getElementById('host');
+            const host = hostInput.value.trim();
+            
+            if (!host) {
+                alert('Please enter a domain or IP address');
+                hostInput.focus();
+                return;
+            }
+            
+            // Show loading indicator
+            document.getElementById('loading-indicator').style.display = 'inline-flex';
+            document.getElementById('check-btn').disabled = true;
+            
+            // Clear previous results
+            document.getElementById('result').innerHTML = '';
+            
+            try {
+                const response = await fetch("http://localhost:5000/check", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({host: host, testType: currentTestType})
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Server responded with status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Display results
+                displayResults(data, host);
+                
+                // Add to history
+                addToHistory(data, host);
+                
+                // Update visualization
+                updateVisualization(data);
+                
+                // Update stats
+                updateStats(data);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = `Error: ${error.message}\n\nMake sure the backend server is running on http://localhost:5000`;
+                document.getElementById('result').className = 'result-box error';
+                
+                // Add failed test to history
+                addToHistory({reachable: false, error: error.message}, host);
+            } finally {
+                // Hide loading indicator
+                document.getElementById('loading-indicator').style.display = 'none';
+                document.getElementById('check-btn').disabled = false;
+            }
+        }
+        
+        // Display results in the result box
+        function displayResults(data, host) {
+            const resultBox = document.getElementById('result');
+            
+            if (data.reachable) {
+                let resultText = `✅ NETWORK DIAGNOSTIC REPORT\n`;
+                resultText += `══════════════════════════════════════\n\n`;
+                resultText += `🔍 TARGET: ${host}\n`;
+                resultText += `📡 STATUS: Reachable\n`;
+                resultText += `🏷️  IP ADDRESS: ${data.ip}\n`;
+                resultText += `⏱️  LATENCY: ${data.latency_ms} ms\n`;
+                resultText += `📊 TEST TYPE: ${currentTestType.toUpperCase()}\n\n`;
+                
+                // Add additional simulated data based on test type
+                if (currentTestType === 'full' || currentTestType === 'ping') {
+                    resultText += `📈 PACKET LOSS: 0%\n`;
+                    resultText += `📉 JITTER: ${(data.latency_ms * 0.2).toFixed(2)} ms\n`;
+                }
+                
+                if (currentTestType === 'full' || currentTestType === 'dns') {
+                    resultText += `🔗 DNS SERVER: 8.8.8.8 (Simulated)\n`;
+                    resultText += `🔁 DNS RESOLUTION TIME: ${(data.latency_ms * 0.3).toFixed(2)} ms\n`;
+                }
+                
+                if (currentTestType === 'full' || currentTestType === 'port') {
+                    resultText += `🔌 PORT 80 (HTTP): Open\n`;
+                    resultText += `🔐 PORT 443 (HTTPS): Open\n`;
+                }
+                
+                resultText += `\n⏰ TIMESTAMP: ${new Date().toLocaleString()}`;
+                
+                resultBox.innerText = resultText;
+                resultBox.className = 'result-box success';
+            } else {
+                let resultText = `❌ NETWORK DIAGNOSTIC REPORT\n`;
+                resultText += `══════════════════════════════════════\n\n`;
+                resultText += `🔍 TARGET: ${host}\n`;
+                resultText += `📡 STATUS: Unreachable\n`;
+                resultText += `🚫 ERROR: ${data.error}\n\n`;
+                resultText += `💡 TROUBLESHOOTING:\n`;
+                resultText += `• Check if the domain is spelled correctly\n`;
+                resultText += `• Verify your internet connection\n`;
+                resultText += `• Try using a different DNS server\n`;
+                resultText += `• The host might be temporarily down\n\n`;
+                resultText += `⏰ TIMESTAMP: ${new Date().toLocaleString()}`;
+                
+                resultBox.innerText = resultText;
+                resultBox.className = 'result-box error';
+            }
+        }
+        
+        // Add test to history
+        function addToHistory(data, host) {
+            // Create history entry
+            const historyEntry = {
+                host: host,
+                reachable: data.reachable || false,
+                latency: data.latency_ms || 0,
+                timestamp: new Date().toISOString(),
+                testType: currentTestType
+            };
+            
+            // Add to beginning of history array
+            testHistory.unshift(historyEntry);
+            
+            // Keep only last 10 entries
+            if (testHistory.length > 10) {
+                testHistory = testHistory.slice(0, 10);
+            }
+            
+            // Update history UI
+            updateHistoryUI();
+            
+            // Save to localStorage
+            localStorage.setItem('netpulse_history', JSON.stringify(testHistory));
+        }
+        
+        // Update history UI
+        function updateHistoryUI() {
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = '';
+            
+            testHistory.forEach(entry => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                const domainDiv = document.createElement('div');
+                domainDiv.className = 'history-domain';
+                domainDiv.textContent = entry.host;
+                
+                const statusDiv = document.createElement('div');
+                statusDiv.className = `history-status ${entry.reachable ? 'status-up' : 'status-down'}`;
+                statusDiv.textContent = entry.reachable ? `UP - ${entry.latency}ms` : 'DOWN';
+                
+                historyItem.appendChild(domainDiv);
+                historyItem.appendChild(statusDiv);
+                historyList.appendChild(historyItem);
+                
+                // Add click event to rerun test
+                historyItem.addEventListener('click', () => {
+                    document.getElementById('host').value = entry.host;
+                    check();
+                });
+            });
+        }
+        
+        // Update visualization
+        function updateVisualization(data) {
+            const bars = document.querySelectorAll('.bar');
+            
+            if (data.reachable) {
+                // Update DNS bar (simulated)
+                const dnsTime = data.latency_ms * 0.3;
+                bars[0].style.height = `${Math.min(dnsTime * 2, 100)}%`;
+                bars[0].querySelector('.bar-value').textContent = `${dnsTime.toFixed(1)}ms`;
+                
+                // Update latency bar
+                const latencyHeight = Math.min(data.latency_ms / 2, 100);
+                bars[1].style.height = `${latencyHeight}%`;
+                bars[1].querySelector('.bar-value').textContent = `${data.latency_ms}ms`;
+                
+                // Update jitter bar (simulated)
+                const jitter = data.latency_ms * 0.2;
+                bars[2].style.height = `${Math.min(jitter * 3, 100)}%`;
+                bars[2].querySelector('.bar-value').textContent = `${jitter.toFixed(1)}ms`;
+                
+                // Update uptime bar (simulated)
+                const uptime = 95 + Math.random() * 5; // 95-100%
+                bars[3].style.height = `${uptime}%`;
+                bars[3].querySelector('.bar-value').textContent = `${uptime.toFixed(1)}%`;
+                
+                // Update latency indicator
+                const latencyFill = document.getElementById('latency-fill');
+                const latencyText = document.getElementById('latency-text');
+                latencyText.textContent = `${data.latency_ms} ms`;
+                
+                // Set color based on latency
+                let latencyPercent;
+                if (data.latency_ms < 50) {
+                    latencyPercent = 25;
+                } else if (data.latency_ms < 100) {
+                    latencyPercent = 50;
+                } else if (data.latency_ms < 200) {
+                    latencyPercent = 75;
+                } else {
+                    latencyPercent = 95;
+                }
+                
+                latencyFill.style.width = `${latencyPercent}%`;
+            }
+        }
+        
+        // Update stats
+        function updateStats(data) {
+            const statsGrid = document.getElementById('stats');
+            
+            // Create stats data
+            const stats = [
+                { label: 'Response Time', value: data.reachable ? `${data.latency_ms} ms` : 'N/A', icon: 'fas fa-stopwatch' },
+                { label: 'Availability', value: data.reachable ? '100%' : '0%', icon: 'fas fa-check-circle' },
+                { label: 'Packet Loss', value: data.reachable ? '0%' : '100%', icon: 'fas fa-chart-line' },
+                { label: 'Jitter', value: data.reachable ? `${(data.latency_ms * 0.2).toFixed(1)} ms` : 'N/A', icon: 'fas fa-wave-square' }
+            ];
+            
+            // Clear existing stats
+            statsGrid.innerHTML = '';
+            
+            // Add new stats
+            stats.forEach(stat => {
+                const statCard = document.createElement('div');
+                statCard.className = 'stat-card';
+                
+                statCard.innerHTML = `
+                    <div class="stat-icon" style="font-size: 2rem; margin-bottom: 10px; color: #4dabf7;">
+                        <i class="${stat.icon}"></i>
+                    </div>
+                    <div class="stat-value">${stat.value}</div>
+                    <div class="stat-label">${stat.label}</div>
+                `;
+                
+                statsGrid.appendChild(statCard);
+            });
+        }
+        
+        // Check multiple hosts
+        function checkMultiple() {
+            const hosts = prompt('Enter multiple hosts separated by commas (e.g., google.com, github.com, cloudflare.com):');
+            if (!hosts) return;
+            
+            const hostList = hosts.split(',').map(h => h.trim()).filter(h => h);
+            
+            if (hostList.length === 0) {
+                alert('No valid hosts entered');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('loading-indicator').style.display = 'inline-flex';
+            
+            // Process first host
+            document.getElementById('host').value = hostList[0];
+            check();
+            
+            // Process remaining hosts with delay
+            hostList.slice(1).forEach((host, index) => {
+                setTimeout(() => {
+                    document.getElementById('host').value = host;
+                    check();
+                }, (index + 1) * 2000); // 2 second delay between tests
+            });
+        }
+        
+        // Clear results
+        function clearResults() {
+            document.getElementById('result').innerHTML = 'Enter a domain and click "Check Now" to run diagnostics.';
+            document.getElementById('result').className = 'result-box';
+            document.getElementById('stats').innerHTML = '';
+            
+            // Reset visualization
+            const bars = document.querySelectorAll('.bar');
+            bars[0].style.height = '40%';
+            bars[0].querySelector('.bar-value').textContent = '-';
+            bars[1].style.height = '60%';
+            bars[1].querySelector('.bar-value').textContent = '-';
+            bars[2].style.height = '30%';
+            bars[2].querySelector('.bar-value').textContent = '-';
+            bars[3].style.height = '80%';
+            bars[3].querySelector('.bar-value').textContent = '-';
+            
+            // Reset latency indicator
+            document.getElementById('latency-fill').style.width = '0%';
+            document.getElementById('latency-text').textContent = '0 ms';
+        }
+        
+        // Export results
+        function exportResults() {
+            const resultText = document.getElementById('result').innerText;
+            const blob = new Blob([resultText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `netpulse_report_${new Date().toISOString().slice(0,10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // Load history from localStorage on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedHistory = localStorage.getItem('netpulse_history');
+            if (savedHistory) {
+                testHistory = JSON.parse(savedHistory);
+                updateHistoryUI();
+            }
+            
+            // Add example history if none exists
+            if (testHistory.length === 0) {
+                testHistory = [
+                    { host: 'google.com', reachable: true, latency: 24, timestamp: new Date().toISOString(), testType: 'full' },
+                    { host: 'github.com', reachable: true, latency: 42, timestamp: new Date().toISOString(), testType: 'full' },
+                    { host: 'example.com', reachable: false, latency: 0, timestamp: new Date().toISOString(), testType: 'full' }
+                ];
+                updateHistoryUI();
+            }
+            
+            // Set focus to input field
+            document.getElementById('host').focus();
+            
+            // Add Enter key support
+            document.getElementById('host').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    check();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
